@@ -64,7 +64,7 @@ def docx_text(path):
         seg = "".join(re.findall(r"<w:t(?:\s[^>]*)?>(.*?)</w:t>", ch, re.S))
         if seg.strip():
             out.append(seg)
-    return "\n".join(out) if out else text
+    return "\n\n".join(out) if out else text
 
 
 def looks_like_answer_sheet(text):

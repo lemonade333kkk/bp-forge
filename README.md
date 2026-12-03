@@ -51,16 +51,32 @@ bp-forge/
 │   ├── question-bank.md          86 题总表（题号 → 类型 → 去向页）
 │   ├── auto-research.md          25 题自答（三层漏斗 + 竞争/品类/财务公式）
 │   ├── provenance.md             四标签规则 + 答案稿模板 + 禁用写法
-│   └── deck-17.md                17 页骨架 + 三种长度换算
+│   ├── deck-17.md                17 页骨架 + 三种长度换算
+│   └── theory-map.md             20 个管理学框架落位表（含"什么时候别用"）
 ├── scripts/
-│   └── provenance_check.py       答案稿来源扫描器
-└── examples/
-    └── sample-answer-sheet.md    完整 86 题示范稿（可试跑，扫描 0 硬错误）
+│   ├── provenance_check.py       答案稿来源扫描器（--partial 支持写一半就查）
+│   └── bp_audit.py               已有稿八类硬伤审计器（--json / --md）
+├── examples/
+│   └── sample-answer-sheet.md    完整 86 题示范稿（虚构示范，只抄结构不抄数字）
+└── tests/
+    ├── make_cases.py             生成 good/bad 两个最小 docx 用例
+    └── run_tests.py              回归测试（3/3）
 ```
 
 ## 怎么装
 
-**方式一：装进豆包（本机）**
+**方式零：从 GitHub 拿**
+
+仓库：<https://github.com/lemonade333kkk/bp-forge>
+
+```powershell
+# 直接下载整包
+curl.exe -L -o bp-forge.zip https://github.com/lemonade333kkk/bp-forge/archive/refs/heads/main.zip
+# 或 git clone
+git clone https://github.com/lemonade333kkk/bp-forge.git
+```
+
+拉下来就是一个文件夹，丢进任意支持 Skill 的 agent 的 skills 目录即可。**方式一：装进豆包（本机）**
 
 ```
 C:\Users\<你的用户名>\Doubao\skills\bp-forge

@@ -1,32 +1,45 @@
 # BP Forge · BP 锻造师
 
-**一句话想法 → 一份能被追问的商业计划书。**
+**一句话想法 → 一份能被追问的商业计划书；已有稿 → 一份能落地的批注。**
 
-不问 AI 答不出的问题，也不替 AI 编它不知道的数。31 件事只能问创始人，25 件事我查我算，30 件选答留白——最后合成 86 题答案稿 + 17 页 BP，每个数字都带来源标签。
+一个技能干完三件事：**造 · 查 · 改**。不写一份、再换另一个技能查、再回来改——那套流程中间会掉东西。这里是一个文件夹，一条闭环。
 
-## 三种做法，差在哪
+## 为什么是一个而不是两个
 
-| | 一句话生成 BP | 86 题问卷型 | BP Forge |
+| 分工 | 只做"造"的工具 | 只做"查"的工具 | 这里的做法 |
 |---|---|---|---|
-| 问题从哪来 | AI 自己编 | 固定问卷，答完就算 | 31 题只问创始人 + 25 题自答 |
-| 数字可信度 | 无法核对 | 无来源标注 | **每个数字四标签，脚本卡口** |
-| 编造空间 | 大 | 大（填不满就编） | **小（没答案只能写"待验证 + 怎么验证"）** |
-| 产出 | 一段漂亮文字 | 答案稿 + PPT | 答案稿 + PPT + 12 处风险点 + 可交体检 |
+| 起稿 | 从零生成，数字来源不明 | 不负责 | 31 题只问创始人 + 25 题自己查算 |
+| 体检 | 基本没有 | 37 条判据 + 财务 + 语言 | 同一套判据，内置，S4 自动跑 |
+| 闭环 | 交付即结束 | 报完红项就停 | 红项回装成可粘贴文案，重跑到 `exit=0` |
+| 数字 | 无法核对 | 能查但不改 | 四标签 + 脚本卡口，改完再生效 |
 
-核心差异就一句：**别的工具帮你把话说圆，这个工具帮你把数说清。**
+核心差异只有一句：**别的工具帮你把话说圆，这个帮你把数说清，并且改完还能自己验一遍。**
 
-## 流程
+## 四条链路
 
 ```
-S0 素材表（31 题，分 5 轮问，约 40 分钟）
-   ↓ 每轮给回执："现在能量化的是这些，还缺这些"
-S1 自答（25 题：市场·竞争·品类·财务，我查我算）
+M1 造  只有想法
+  S0 素材表（31 题，5 轮，约 40 分钟，每轮给回执）
    ↓
-S2 汇总 86 题答案稿（每题：答 / 标签 / 去向页）
-   ↓ python scripts/provenance_check.py → 必须 0 硬错误
-S3 出 17 页 PPT（一页一个论点，一页一个数，待验证挂角标）
+  S1 自答（25 题：市场·竞争·品类·财务，我查我算）
    ↓
-S4 交检（12 处最可能被问倒的地方 + 交给 bp-doctor 跑 37 条判据）
+  S2 86 题答案稿（每题：答 / 标签 / 去向页）→ provenance_check.py
+   ↓
+  S2.5 理论校验（20 个框架落位 + TQ1–TQ6 六道追问）
+   ↓
+  S3 17 页骨架（一页一个论点，一页一个数，待验证挂角标）
+   ↓
+  S4 自检 → check_all.py 跑到 exit=0 → 12 处最可能被问倒的地方
+
+M0 查  已有稿（docx/md/txt）
+  结构解析 → 脚本先跑 → 37 条判据 → 6 类财务 →（按需）语言层
+  → 四段式报告：原文引用 + 判据/算式 + 怎么改 + 风险，最多 12 条
+
+M2 改  报告出来了
+  只改红项 → 给"原句 → 新句"可粘贴文案 → 重跑脚本 → 改了什么/复跑结果对照表
+
+M3 讲  要上台/要出片
+  3 分钟六段逐字稿（含 90/60 秒压缩）+ 17 页骨架（含 10 页/6 页换算）
 ```
 
 ## 数字四标签
@@ -40,27 +53,74 @@ S4 交检（12 处最可能被问倒的地方 + 交给 bp-doctor 跑 37 条判�
 
 `provenance_check.py` 会揪出：无标签数字、待验证不完整、外部缺年份、86 题缺号。**有一项不过，不许出片。**
 
+## 五个脚本，不是摆设
+
+| 脚本 | 查什么 | 退出码 |
+|---|---|---|
+| `scripts/check_all.py` | **总闸**：把下面几件按需串起来，一份稿子一次跑完 | 0 / 1 / 2 |
+| `scripts/bp_audit.py` | 8 类硬伤：表格合计、占比列、跨表冲突、正文与表格打架（含 0.01 舍入）、CAC×付费账户 vs 市场预算、20 主题覆盖、战略唯一性、现金与股权 | 0 通过 / 1 有 HIGH |
+| `scripts/provenance_check.py` | 答案稿来源标签、待验证完整性、86 题缺号（`--partial` 支持写一半就查） | 0 / 1 |
+| `scripts/lint_text.py` | 语言层 14 条（空转句、套话、极端词、相对时间…） | 0 / 1 |
+| `scripts/finance_check.py` | 6 类财务校验（收入拆解、毛利、盈亏平衡、单位经济、跑道） | 0 / 1 |
+
+```powershell
+# 一份稿子全查（推荐入口）
+python .\scripts\check_all.py 你的BP.docx --md 审计报告.md
+
+# 有财务数据一起查
+python .\scripts\check_all.py 你的BP.docx --finance 财务.json
+
+# 自造答案稿：写一半就想知道行不行
+python .\scripts\provenance_check.py .\answer-sheet.md --partial
+
+# 单独审一份成稿
+python .\scripts\bp_audit.py 你的BP.docx --md 审计报告.md --json audit.json
+```
+
+五个脚本都是**纯规则 + 标准库**：同样的输入必然得到同样的输出，不依赖模型心情，报的每条都附数字、能手工复核。
+
+## 回归测试
+
+```powershell
+python .\tests\run_tests.py                     # 只跑内置用例（good/bad 两个最小 docx）
+python .\tests\run_tests.py 你的真稿.docx        # 顺带把真稿一起回归
+```
+
+期望：`good.docx` exit=0、`bad.docx` exit=1 且命中 A/B/D/E、真稿结论与手工核对一致。**改脚本一个字符都要跑一遍。**
+
 ## 目录结构
 
 ```
 bp-forge/
-├── SKILL.md                      主文件：四条铁律、S0–S4 流程、交付 checklist
-├── README.md                     本文件
+├── SKILL.md                     主文件：四条铁律、M0–M3 四种模式、report 格式、checklist
+├── README.md                    本文件
 ├── references/
-│   ├── intake-form.md            31 题必答（问法/好答案/坏答案/答不上的后果）
-│   ├── question-bank.md          86 题总表（题号 → 类型 → 去向页）
-│   ├── auto-research.md          25 题自答（三层漏斗 + 竞争/品类/财务公式）
-│   ├── provenance.md             四标签规则 + 答案稿模板 + 禁用写法
-│   ├── deck-17.md                17 页骨架 + 三种长度换算
-│   └── theory-map.md             20 个管理学框架落位表（含"什么时候别用"）
+│   ├── intake-form.md           31 题必答（问法/好答案/坏答案/答不上的后果）
+│   ├── question-bank.md         86 题总表（题号 → 类型 → 去向页）
+│   ├── auto-research.md         25 题自答（三层漏斗 + 竞争/品类/财务公式）
+│   ├── provenance.md            四标签规则 + 答案稿模板 + 禁用写法
+│   ├── theory-map.md            20 个管理学框架落位表（含"什么时候别用"）+ TQ1–TQ6
+│   ├── rulebook.md              37 条判据（判定/反例/改法/严重度/执行者）
+│   ├── finance-checks.md        6 类财务校验 + 行业基准区间表
+│   ├── language-guide.md        语言层 14 条扫描 + 中英禁用词表
+│   ├── interview.md             五种致命追问 + 10 问访谈稿
+│   ├── json-spec.md             结构化输出 schema
+│   ├── deck.md                  17 页骨架 + 附加页 + 三种长度换算 + 讲稿映射
+│   └── pitch-script.md          3 分钟六段逐字稿 + 六个必答题 + 压缩法
 ├── scripts/
-│   ├── provenance_check.py       答案稿来源扫描器（--partial 支持写一半就查）
-│   └── bp_audit.py               已有稿八类硬伤审计器（--json / --md）
+│   ├── check_all.py             总闸
+│   ├── bp_audit.py              8 类硬伤审计器
+│   ├── provenance_check.py      四标签扫描器
+│   ├── lint_text.py             语言层扫描器
+│   └── finance_check.py         财务一致性校验器
 ├── examples/
-│   └── sample-answer-sheet.md    完整 86 题示范稿（虚构示范，只抄结构不抄数字）
+│   ├── sample-answer-sheet.md   86 题示范稿（虚构示范，只抄结构不抄数字）
+│   ├── demo-report.md           完整体检报告示例（对齐输出格式）
+│   ├── sample-bp.txt            语言扫描试跑素材
+│   └── sample-finance.json      财务校验试跑素材
 └── tests/
-    ├── make_cases.py             生成 good/bad 两个最小 docx 用例
-    └── run_tests.py              回归测试（3/3）
+    ├── make_cases.py            生成 good/bad 两个最小 docx 用例
+    └── run_tests.py             回归测试
 ```
 
 ## 怎么装
@@ -70,67 +130,37 @@ bp-forge/
 仓库：<https://github.com/lemonade333kkk/bp-forge>
 
 ```powershell
-# 直接下载整包
 curl.exe -L -o bp-forge.zip https://github.com/lemonade333kkk/bp-forge/archive/refs/heads/main.zip
-# 或 git clone
+# 或
 git clone https://github.com/lemonade333kkk/bp-forge.git
 ```
 
-拉下来就是一个文件夹，丢进任意支持 Skill 的 agent 的 skills 目录即可。**方式一：装进豆包（本机）**
+**方式一：装进豆包（本机）**
 
 ```
 C:\Users\<你的用户名>\Doubao\skills\bp-forge
 ```
 
-重开对话后说"帮我写一份 BP"或"用 bp-forge"，技能被唤起。
+重开对话后说"帮我写一份 BP""看看这份稿子行不行"或"用 bp-forge"，技能被唤起。
 
 **方式二：装进 Claude Code**
 
 ```powershell
-# 把文件夹复制到 Claude 的 skills 目录
 Copy-Item -Recurse .\bp-forge "$env:USERPROFILE\.claude\skills\bp-forge"
 ```
 
 **方式三：发给别人**
 
-压缩成 zip，对方解压到自己的 skills 目录即可。**Skill 就是一个文件夹 + 一个 SKILL.md，没有依赖、没有安装程序。**
+压缩成 zip，对方解压到自己的 skills 目录。**Skill 就是一个文件夹 + 一个 SKILL.md，没有依赖、没有安装程序。**
 
-## 两个脚本，不是摆设
+## 从旧版迁移
 
-| 脚本 | 用在哪 | 查什么 |
-|---|---|---|
-| `scripts/bp_audit.py` | **已有稿**（.docx/.txt/.md） | 8 类硬伤：表格合计、占比列、跨表冲突、正文与表格打架、CAC 与预算对账、20 主题覆盖、战略唯一性、现金与股权 |
-| `scripts/provenance_check.py` | **自造稿**（86 题答案稿） | 无标签数字、待验证不完整、外部缺年份、缺号 |
+如果你之前装过 `bp-doctor`（只查）或旧版 `bp-forge`（只造），这个版本已经把两边合进来了：
 
-```powershell
-# 审一份别人的/自己的成稿（可直接出 Markdown 报告）
-python .\scripts\bp_audit.py 你的BP.docx --md 审计报告.md
-
-# 审自己按 86 题写的答案稿
-python .\scripts\provenance_check.py .\answer-sheet.md
-```
-
-两个脚本都是**纯规则 + 标准库**：同样的输入必然得到同样的输出，不依赖模型心情。报的每一条都附了数字，能手工复核。
-
-## 试跑
-
-```powershell
-# 用示范稿验证来源扫描器（应输出"可以出片"，退出码 0）
-python .\scripts\provenance_check.py .\examples\sample-answer-sheet.md
-
-# 用任意成稿验证审计器（有 HIGH 时退出码 1）
-python .\scripts\bp_audit.py 任意BP.docx
-```
-
-## 和 bp-doctor 一起用
-
-- `bp-forge`：从零**造**一份稿
-- [`bp-doctor`](https://github.com/lemonade333kkk/bp-doctor)：拿现成稿**查**37 条判据
-- 串联：`bp-forge` 出 `answer-sheet.md` + `deck.md` → 交给 `bp-doctor` 体检 → 回改装掉红项
-
-别人只有"写"，你多了"查"和"改"。
-
-两件可以单独装：只想查稿就只装 bp-doctor；想从零造就装这个。要写完立刻自查，两个都装。
+- 原 `bp-doctor` 的 37 条判据、6 类财务校验、14 条语言扫描、四段式报告、3 分钟路演稿、18 页骨架 → 全部并入（骨架统一成 17 页 + 附加页，页码稳定以便答案稿映射）
+- 原 `bp-forge` 的 31 题、86 题、四标签、17 页、theory-map → 原样保留
+- 两个脚本目录合并到 `scripts/`，新增 `check_all.py` 总闸
+- **装这一个就够，`bp-doctor` 可以卸掉**；`bp-doctor` 仓库保留作为历史版本入口，README 已指向这里
 
 ## 边界
 
@@ -138,3 +168,4 @@ python .\scripts\bp_audit.py 任意BP.docx
 - 不做版式设计（美化交给 PPT 工具），只给结构与每页论点。
 - 行业基准区间是区间不是定论；用户行业特殊时以用户口径为准，但必须标出来。
 - 31 题里答不上来的，一律标 `【待验证】`，**绝不代替创始人编答案**。
+- 脚本只能查"自洽"，查不出"这一步商业逻辑本身是否成立"——那要靠判据和追问，也就是人的判断。

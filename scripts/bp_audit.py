@@ -33,7 +33,17 @@ if hasattr(sys.stdout, "reconfigure"):
 NUM_RE = re.compile(r"(?<![0-9.])(\d{1,3}(?:,\d{3})+\.?\d*|\d+\.?\d*)")
 GRAND = ("合计", "总计", "合 计")
 SUB_TOTAL_KW = ("收入", "成本", "费用", "毛利", "期间", "资产", "负债", "权益", "支出", "金额")
-COUNT_KW = ("账户", "人数", "数量", "份", "席", "家", "人次", "单量", "杯")
+COUNT_SUFFIX = ("账户", "账户数", "人数", "数量", "份", "席", "家", "人次", "单量", "杯")
+RATIO_KW = ("份额", "占比", "比例", "率", "增速", "增长")
+
+
+def is_count_label(label):
+    """只有"整张表这一行是计数口径"才排除；含份额/占比/率的行不是计数行。
+    旧版用 in 匹配，导致"市场份额"被当计数行踢出合计，合计差 0.2 变成误报。"""
+    s = re.sub(r"\s", "", label or "")
+    if any(k in s for k in RATIO_KW):
+        return False
+    return s.endswith(COUNT_SUFFIX)
 YEAR_IN_TEXT = [(re.compile(r"第三年|2029年|2029"), 2029),
                 (re.compile(r"第二年|2028年|2028"), 2028),
                 (re.compile(r"第一年|2027年|2027"), 2027)]
@@ -147,7 +157,7 @@ def audit_tables(tables, issues):
                         continue
                     if any(k in r2[0] for k in SUB_TOTAL_KW) and "合计" in r2[0]:
                         continue
-                    if any(k in r2[0] for k in COUNT_KW):   # 账户数/份数不参与金额合计
+                    if is_count_label(r2[0]):   # 账户数/份数不参与金额合计
                         continue
                     v, p2 = cell_num(r2[ci])
                     if v is None or p2 != pct:

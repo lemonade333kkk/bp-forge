@@ -1,0 +1,51 @@
+{
+  "industry": "fmcg",
+  "years": [
+    {
+      "year": 2026,
+      "revenue": 500,
+      "net_profit": 120,
+      "ocf": 480,
+      "depreciation": 10,
+      "receivable_change": 5,
+      "inventory_change": 3,
+      "advance_receipt_change": 2,
+      "payable_change": 0
+    }
+  ],
+  "gross_margin": 0.65,
+  "net_margin": 0.24,
+  "loss_reason": "",
+  "unit_economics": {
+    "arpu": 12,
+    "gross_margin": 0.65,
+    "cac": 200,
+    "repurchase_per_year": 2,
+    "retention_years": 2
+  },
+  "valuation": {
+    "pre_money": 19500,
+    "raise": 500
+  },
+  "growth": {
+    "revenue_growth": 3.0,
+    "industry_growth": 0.08,
+    "nwc_to_revenue": 0.25,
+    "cash_change": -80,
+    "financing_inflow": 500
+  },
+  "sensitivity": {
+    "scenarios": [
+      {
+        "assumption": "客单价",
+        "base_outcome": 120,
+        "stressed_outcome": -15
+      },
+      {
+        "assumption": "获客成本",
+        "base_outcome": 120,
+        "stressed_outcome": 45
+      }
+    ]
+  }
+}

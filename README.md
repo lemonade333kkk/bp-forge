@@ -125,10 +125,12 @@ python .\scripts\bp_audit.py 任意BP.docx
 ## 和 bp-doctor 一起用
 
 - `bp-forge`：从零**造**一份稿
-- `bp-doctor`：拿现成稿**查**37 条判据
+- [`bp-doctor`](https://github.com/lemonade333kkk/bp-doctor)：拿现成稿**查**37 条判据
 - 串联：`bp-forge` 出 `answer-sheet.md` + `deck.md` → 交给 `bp-doctor` 体检 → 回改装掉红项
 
 别人只有"写"，你多了"查"和"改"。
+
+两件可以单独装：只想查稿就只装 bp-doctor；想从零造就装这个。要写完立刻自查，两个都装。
 
 ## 边界
 
